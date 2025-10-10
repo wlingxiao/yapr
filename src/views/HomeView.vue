@@ -1,7 +1,13 @@
 <template>
   <main class="flex justify-center flex-col">
     <UFieldGroup>
-      <UButton color="secondary" @click="() => changeDay(-1)">前一天</UButton>
+      <UButton to="/?mode=daily" color="primary" variant="link">Daily</UButton>
+      <UButton to="/?mode=weekly" color="primary" variant="link">Weekly</UButton>
+      <UButton to="/?mode=monthly" color="primary" variant="link">Monthly</UButton>
+      <UButton to="/?mode=rookie" color="primary" variant="link">Rookie</UButton>
+    </UFieldGroup>
+    <UFieldGroup>
+      <UButton color="primary" @click="() => changeDay(-1)">前一天</UButton>
       <UPopover mode="click" arrow>
         <UButton color="neutral" variant="subtle" icon="i-lucide-calendar">
           {{ selectedDateRef }}
@@ -10,7 +16,7 @@
           <UCalendar v-model="selectedDateRef" />
         </template>
       </UPopover>
-      <UButton color="secondary" @click="() => changeDay(1)">后一天</UButton>
+      <UButton color="primary" @click="() => changeDay(1)">后一天</UButton>
     </UFieldGroup>
     <div
       class="bg-white p-[20px]"
@@ -36,13 +42,20 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watchEffect } from 'vue'
 import type { CalendarDate } from '@internationalized/date'
 import { useFetch } from '@vueuse/core'
 import { type RankingResult } from '../api'
+import { useRoute, useRouter } from 'vue-router'
 
 const selectedDateRef = ref<CalendarDate | null>(null)
 const pageRef = ref<number>(1)
+const route = useRoute()
+const router = useRouter()
+
+watchEffect(() => {
+  router.push({ path: '/?1', query: { page: pageRef.value, date: selectedDateRef.value } })
+})
 
 function changeDay(day: number) {
   pageRef.value = 1
@@ -50,11 +63,18 @@ function changeDay(day: number) {
 }
 
 const url = computed(() => {
-  const baseUrl = `/ranking.json?format=json&content=illust&mode=daily&p=${pageRef.value}`
-  if (!selectedDateRef.value) {
-    return baseUrl
+  let baseUrl = '/ranking.json?format=json&content=illust'
+  const query = route.query
+  if (query.mode) {
+    baseUrl += `&mode=${query.mode}`
   }
-  return `${baseUrl}&date=${selectedDateRef.value}`
+  if (query.page) {
+    baseUrl += `&page=${query.page}`
+  }
+  if (query.date) {
+    baseUrl += `&p=${query.date}`
+  }
+  return baseUrl
 })
 
 const { data } = useFetch(url, { refetch: true }).get().json<RankingResult>()
