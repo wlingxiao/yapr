@@ -19,11 +19,11 @@
       <UButton color="primary" @click="() => changeDay(1)">后一天</UButton>
     </UFieldGroup>
     <div
-      class="bg-white p-[20px]"
+      class="bg-white p-[30px]"
       v-masonry
       item-selector=".item"
       column-width=".item"
-      gutter="10"
+      gutter="30"
       v-if="data"
     >
       <IllustCard
@@ -42,20 +42,17 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watchEffect } from 'vue'
+import { computed, ref } from 'vue'
 import type { CalendarDate } from '@internationalized/date'
-import { useFetch } from '@vueuse/core'
+import { useFetch, useDateFormat } from '@vueuse/core'
 import { type RankingResult } from '../api'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 
-const selectedDateRef = ref<CalendarDate | null>(null)
+const selectedDateRef = ref<CalendarDate | undefined>(undefined)
+const formatedDate = useDateFormat(selectedDateRef.value?.toString(), 'YYYYMMDD')
+
 const pageRef = ref<number>(1)
 const route = useRoute()
-const router = useRouter()
-
-watchEffect(() => {
-  router.push({ path: '/?1', query: { page: pageRef.value, date: selectedDateRef.value } })
-})
 
 function changeDay(day: number) {
   pageRef.value = 1
@@ -63,16 +60,16 @@ function changeDay(day: number) {
 }
 
 const url = computed(() => {
-  let baseUrl = '/ranking.json?format=json&content=illust'
+  let baseUrl = '/api/ranking.php?format=json&content=illust'
   const query = route.query
   if (query.mode) {
     baseUrl += `&mode=${query.mode}`
   }
-  if (query.page) {
-    baseUrl += `&page=${query.page}`
+  if (pageRef.value) {
+    baseUrl += `&p=${pageRef.value}`
   }
-  if (query.date) {
-    baseUrl += `&p=${query.date}`
+  if (formatedDate.value) {
+    //baseUrl += `&date=${formatedDate.value}`
   }
   return baseUrl
 })

@@ -1,5 +1,5 @@
 ﻿<template>
-  <div :style="{ width: `240px` }">
+  <div :style="{ width: `300px` }">
     <UCard>
       <template #header>
         <div class="flex justify-between w-full">
@@ -7,8 +7,8 @@
           <span>#{{ item.rank }}</span>
         </div>
       </template>
-      <OuterLink :href="outerUrl" class="relative">
-        <img src="/Snipaste_2025-10-10_16-07-32.png" :alt="item.title" />
+      <OuterLink :href="outerUrl" class="relative flex justify-center">
+        <img :src="illustUrl" :alt="item.title" />
         <div class="absolute bottom-2.5 left-2.5 flex">
           <UButton icon="i-lucide-eye" size="md" color="neutral" variant="link">
             {{ item.view_count }}
@@ -24,15 +24,18 @@
         <div>
           <UBadge color="neutral" size="sm" v-for="i of item.tags" :key="i">{{ i }}</UBadge>
         </div>
-        <div class="mt-3 flex justify-between">
-          <UTooltip :text="item.user_name">
-            <UAvatar size="md" :alt="item.user_name" src="/Snipaste_2025-10-10_16-17-15.png" />
-          </UTooltip>
-          <div class="flex flex-col text-xs">
-            <span>10-08</span>
-            <span>{{ item.width }}*{{ item.height }}</span>
+
+        <OuterLink :href="userUrl">
+          <div class="mt-3 flex justify-between">
+            <UTooltip :text="item.user_name">
+              <UAvatar size="md" :alt="item.user_name" :src="profileImageUrl" />
+            </UTooltip>
+            <div class="flex flex-col text-xs">
+              <span>10-08</span>
+              <span>{{ item.width }}*{{ item.height }}</span>
+            </div>
           </div>
-        </div>
+        </OuterLink>
       </template>
     </UCard>
   </div>
@@ -43,4 +46,7 @@ import { type RankingItem } from '../api'
 
 const props = defineProps<{ item: RankingItem }>()
 const outerUrl = `https://www.pixiv.net/en/artworks/${props.item.illust_id}`
+const profileImageUrl = props.item.profile_img.replace('i.pximg.net', 'i.yuki.sh')
+const illustUrl = props.item.url.replace('i.pximg.net', 'i.yuki.sh')
+const userUrl = `https://www.pixiv.net/en/users/${props.item.user_id}`
 </script>
