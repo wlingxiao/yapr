@@ -1,94 +1,61 @@
 <template>
-  <div>
+  <main class="flex justify-center flex-col">
+    <UFieldGroup>
+      <UButton color="secondary" @click="() => changeDay(-1)">前一天</UButton>
+      <UPopover mode="click" arrow>
+        <UButton color="neutral" variant="subtle" icon="i-lucide-calendar">
+          {{ selectedDateRef }}
+        </UButton>
+        <template #content>
+          <UCalendar v-model="selectedDateRef" />
+        </template>
+      </UPopover>
+      <UButton color="secondary" @click="() => changeDay(1)">后一天</UButton>
+    </UFieldGroup>
     <div
-      style="
-        display: flex;
-        height: 50px;
-        background-color: #f9f9f9;
-        justify-content: space-between;
-        align-items: center;
-        padding-left: 10px;
-        padding-right: 10px;
-      "
+      class="bg-white p-[20px]"
+      v-masonry
+      item-selector=".item"
+      column-width=".item"
+      gutter="10"
+      v-if="data"
     >
-      <n-date-picker
-        @update-value="onDateUpdate"
-        type="date"
-        :value="date"
-        clearable
-      ></n-date-picker>
-      <n-pagination
-        :item-count="100"
-        :page-size="10"
-        @update-page="onPageUpdate"
-        :page="page"
-      ></n-pagination>
+      <IllustCard
+        v-masonry-tile
+        class="item mt-5"
+        v-for="i of data.contents"
+        :key="i.illust_id"
+        :item="i"
+      />
     </div>
-  </div>
-
-  <div
-    style="background-color: white; padding: 20px"
-    v-masonry
-    item-selector=".item"
-    column-width=".item"
-    gutter="10"
-  >
-    <div
-      v-masonry-tile
-      class="item"
-      style="margin-bottom: 10px"
-      v-for="item in data?.contents"
-      :key="item.illust_id"
-    >
-      <RankingItemCard :i="item" />
+    <div v-else>Loading</div>
+    <div>
+      <UPagination v-model:page="pageRef" :total="100" />
     </div>
-  </div>
+  </main>
 </template>
 
 <script setup lang="ts">
-import RankingItemCard from '@/components/RankingItemCard.vue'
-import { useQuery } from '@tanstack/vue-query'
-import { useLoadingBar, NPagination, NDatePicker } from 'naive-ui'
-import { computed } from 'vue'
-import dayjs from 'dayjs'
-import { getRanking } from '@/api'
-import router from '../router'
+import { computed, ref } from 'vue'
+import type { CalendarDate } from '@internationalized/date'
+import { useFetch } from '@vueuse/core'
+import { type RankingResult } from '../api'
 
-const props = defineProps<{
-  mode: string
-  page?: string
-  date?: string
-}>()
-const page = computed(() => (props.page ? parseInt(props.page) : 1))
-const date = computed(() => (props.date ? parseInt(props.date) : null))
+const selectedDateRef = ref<CalendarDate | null>(null)
+const pageRef = ref<number>(1)
 
-const loadingBar = useLoadingBar()
+function changeDay(day: number) {
+  pageRef.value = 1
+  selectedDateRef.value = selectedDateRef.value?.add({ days: day })
+}
 
-const { data } = useQuery({
-  queryKey: ['ranking', () => props.mode, page, date],
-  queryFn: async () => {
-    loadingBar.start()
-    let dateStr = undefined
-    if (date.value) {
-      dateStr = dayjs(date.value).format('YYYYMMDD')
-    }
-    try {
-      const data = await getRanking(props.mode, page.value, dateStr)
-      loadingBar.finish()
-      return data
-    } catch (e) {
-      loadingBar.error()
-      throw e
-    }
-  },
-  staleTime: 1000 * 60 * 60,
+const url = computed(() => {
+  const baseUrl = `/ranking.json?format=json&content=illust&mode=daily&p=${pageRef.value}`
+  if (!selectedDateRef.value) {
+    return baseUrl
+  }
+  return `${baseUrl}&date=${selectedDateRef.value}`
 })
 
-function onPageUpdate(page: number) {
-  router.push({ query: { page, date: props.date } })
-}
-
-function onDateUpdate(date: number | null) {
-  router.push({ query: { date: date || undefined, page: props.page } })
-}
+const { data } = useFetch(url, { refetch: true }).get().json<RankingResult>()
 </script>
