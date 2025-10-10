@@ -69,7 +69,7 @@ const url = computed(() => {
     baseUrl += `&p=${pageRef.value}`
   }
   if (formatedDate.value) {
-    //baseUrl += `&date=${formatedDate.value}`
+    baseUrl += `&date=${formatedDate.value}`
   }
   return baseUrl
 })
