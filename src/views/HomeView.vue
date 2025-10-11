@@ -13,10 +13,10 @@
         <UButton color="primary" @click="() => changeDay(-1)">前一天</UButton>
         <UPopover mode="click" arrow>
           <UButton color="neutral" variant="subtle" icon="i-lucide-calendar">
-            {{ selectedDateRef ?? 'Select Date' }}
+            {{ selectedDateRef ?? 'Select a date' }}
           </UButton>
           <template #content>
-            <UCalendar v-model="selectedDateRef" />
+            <UCalendar v-model="selectedDateRef" :max-value="maxDate" />
           </template>
         </UPopover>
         <UButton color="primary" @click="() => changeDay(1)">后一天</UButton>
@@ -48,15 +48,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { CalendarDate } from '@internationalized/date'
-import { DateFormatter, getLocalTimeZone } from '@internationalized/date'
+import { getLocalTimeZone, today } from '@internationalized/date'
 import { useFetch } from '@vueuse/core'
 import { type RankingResult } from '../api'
 import { useRoute } from 'vue-router'
 import dayjs from 'dayjs'
 
-const df = new DateFormatter('en-US', {
-  dateStyle: 'medium',
-})
+const maxDate = today(getLocalTimeZone()).subtract({ days: 1 })
 
 const selectedDateRef = ref<CalendarDate | undefined>(undefined)
 
