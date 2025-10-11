@@ -1,14 +1,7 @@
 <template>
-  <main class="flex justify-center flex-col">
-    <div class="flex justify-center mt-5">
-      <UFieldGroup>
-        <UButton to="/?mode=daily" color="primary" variant="link">Daily</UButton>
-        <UButton to="/?mode=weekly" color="primary" variant="link">Weekly</UButton>
-        <UButton to="/?mode=monthly" color="primary" variant="link">Monthly</UButton>
-        <UButton to="/?mode=rookie" color="primary" variant="link">Rookie</UButton>
-      </UFieldGroup>
-    </div>
-    <div class="flex justify-center mt-5">
+  <div class="flex flex-col items-center">
+    <!-- Date -->
+    <div class="mt-5">
       <UFieldGroup>
         <UButton color="primary" @click="() => changeDay(-1)">前一天</UButton>
         <UPopover mode="click" arrow>
@@ -22,27 +15,25 @@
         <UButton color="primary" @click="() => changeDay(1)">后一天</UButton>
       </UFieldGroup>
     </div>
-    <div
-      class="bg-white p-[30px]"
-      v-masonry
-      item-selector=".item"
-      column-width=".item"
-      gutter="30"
-      v-if="data"
-    >
-      <IllustCard
-        v-masonry-tile
-        class="item mt-5"
-        v-for="i of data.contents"
-        :key="i.illust_id"
-        :item="i"
-      />
+
+    <!-- Content -->
+    <div class="w-full">
+      <div v-show="isFetching">Loading</div>
+      <div v-masonry item-selector=".item" column-width=".item" gutter="30" v-if="data">
+        <IllustCard
+          v-masonry-tile
+          class="item mt-5"
+          v-for="i of data.contents"
+          :key="i.illust_id"
+          :item="i"
+        />
+      </div>
     </div>
-    <div v-else>Loading</div>
-    <div class="flex justify-center my-10">
+
+    <div class="my-10">
       <UPagination v-model:page="pageRef" :total="100" />
     </div>
-  </main>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -82,5 +73,5 @@ const url = computed(() => {
   return baseUrl
 })
 
-const { data } = useFetch(url, { refetch: true }).get().json<RankingResult>()
+const { data, isFetching } = useFetch(url, { refetch: true }).get().json<RankingResult>()
 </script>
