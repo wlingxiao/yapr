@@ -49,7 +49,7 @@ const props = defineProps<{ item: RankingItem }>()
 const uploadTime = dayjs.unix(props.item.illust_upload_timestamp).format('YYYY-MM-DD')
 const outerUrl = `https://www.pixiv.net/en/artworks/${props.item.illust_id}`
 const profileImageUrl = props.item.profile_img.replace('i.pximg.net', 'i.yuki.sh')
-//const illustUrl = props.item.url.replace('i.pximg.net', 'i.yuki.sh')
-const illustUrl = '/a.png'
+const illustUrl = props.item.url.replace('i.pximg.net', 'i.yuki.sh')
+// const illustUrl = '/a.png'
 const userUrl = `https://www.pixiv.net/en/users/${props.item.user_id}`
 </script>

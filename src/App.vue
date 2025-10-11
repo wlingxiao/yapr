@@ -1,5 +1,5 @@
 <template>
-  <UApp>
+  <UApp :toaster="{ position: 'bottom-right', duration: 1000 }">
     <UHeader class="mb-5" title="YAPR">
       <UNavigationMenu :items="items" />
     </UHeader>

@@ -1,5 +1,7 @@
 <template>
   <div class="flex flex-col items-center">
+    <div v-show="isFetching">Loading</div>
+
     <!-- Date -->
     <div class="mt-5">
       <UFieldGroup>
@@ -18,7 +20,6 @@
 
     <!-- Content -->
     <div class="w-full">
-      <div v-show="isFetching">Loading</div>
       <div v-masonry item-selector=".item" column-width=".item" gutter="30" v-if="data">
         <IllustCard
           v-masonry-tile
@@ -40,12 +41,13 @@
 import { computed, ref } from 'vue'
 import type { CalendarDate } from '@internationalized/date'
 import { getLocalTimeZone, today } from '@internationalized/date'
-import { useFetch } from '@vueuse/core'
+import { useFetch, OnFetchErrorContext } from '@vueuse/core'
+
 import { type RankingResult } from '../api'
 import { useRoute } from 'vue-router'
 import dayjs from 'dayjs'
 
-const maxDate = today(getLocalTimeZone()).subtract({ days: 1 })
+const maxDate = today(getLocalTimeZone()).subtract({ days: -31 })
 
 const selectedDateRef = ref<CalendarDate | undefined>(undefined)
 
@@ -73,5 +75,19 @@ const url = computed(() => {
   return baseUrl
 })
 
-const { data, isFetching } = useFetch(url, { refetch: true }).get().json<RankingResult>()
+const toast = useToast()
+
+const { data, isFetching } = useFetch(url, {
+  refetch: true,
+  onFetchError(ctx: OnFetchErrorContext) {
+    toast.add({
+      title: 'Error',
+      description: ctx.error.message,
+      color: 'error',
+    })
+    return ctx
+  },
+})
+  .get()
+  .json<RankingResult>()
 </script>
