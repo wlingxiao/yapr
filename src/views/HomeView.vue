@@ -2,7 +2,7 @@
   <div class="flex flex-col items-center">
     <div v-show="isFetching">Loading</div>
 
-    <!-- Date -->
+    <!-- 日期选择 -->
     <div class="mt-5">
       <UFieldGroup>
         <UButton color="primary" @click="() => changeDay(-1)">前一天</UButton>
@@ -18,7 +18,7 @@
       </UFieldGroup>
     </div>
 
-    <!-- Content -->
+    <!-- 内容 -->
     <div class="w-full">
       <div v-masonry item-selector=".item" column-width=".item" gutter="30" v-if="data">
         <IllustCard
