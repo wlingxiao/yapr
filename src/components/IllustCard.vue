@@ -25,8 +25,11 @@
         </div>
       </OuterLink>
       <template #footer>
-        <div>
-          <UBadge color="neutral" size="sm" v-for="i of item.tags" :key="i">{{ i }}</UBadge>
+        <!-- Tag -->
+        <div class="flex flex-wrap gap-0.5">
+          <OuterLink v-for="i of item.tags" :key="i" :href="tagUrl(i)">
+            <UBadge color="primary" size="sm">{{ i }}</UBadge>
+          </OuterLink>
         </div>
 
         <OuterLink :href="userUrl">
@@ -56,4 +59,8 @@ const profileImageUrl = props.item.profile_img.replace('i.pximg.net', 'i.yuki.sh
 // const illustUrl = props.item.url.replace('i.pximg.net', 'i.yuki.sh')
 const illustUrl = '/a.png'
 const userUrl = `https://www.pixiv.net/en/users/${props.item.user_id}`
+
+function tagUrl(tag: string): string {
+  return `https://www.pixiv.net/en/tags/${tag}/artworks`
+}
 </script>

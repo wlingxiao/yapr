@@ -80,11 +80,13 @@ const toast = useToast()
 const { data, isFetching } = useFetch(url, {
   refetch: true,
   onFetchError(ctx: OnFetchErrorContext) {
-    toast.add({
-      title: 'Error',
-      description: ctx.error.message,
-      color: 'error',
-    })
+    if (ctx.response && ctx.response.status !== 200) {
+      toast.add({
+        title: 'Error',
+        description: ctx.error.message,
+        color: 'error',
+      })
+    }
     return ctx
   },
 })
