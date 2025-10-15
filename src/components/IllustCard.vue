@@ -47,13 +47,19 @@
 <script setup lang="ts">
 import { type RankingItem } from '../api'
 import dayjs from 'dayjs'
+import { inject, type Ref, computed } from 'vue'
 
 const props = defineProps<{ item: RankingItem }>()
+const imageProxy = inject<Ref<string>>('imageProxy')
+
 const uploadTime = dayjs.unix(props.item.illust_upload_timestamp).format('YYYY-MM-DD')
 const outerUrl = `https://www.pixiv.net/en/artworks/${props.item.illust_id}`
-const profileImageUrl = props.item.profile_img.replace('i.pximg.net', 'i.yuki.sh')
-const illustUrl = props.item.url.replace('i.pximg.net', 'i.yuki.sh')
-//const illustUrl = '/a.png'
+const profileImageUrl = computed(() => {
+  return props.item.profile_img.replace('https://i.pximg.net', imageProxy.value)
+})
+
+// const illustUrl = props.item.url.replace('i.pximg.net', imageProxy)
+const illustUrl = '/a.png'
 const userUrl = `https://www.pixiv.net/en/users/${props.item.user_id}`
 
 function tagUrl(tag: string): string {

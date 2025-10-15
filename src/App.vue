@@ -2,6 +2,16 @@
   <UApp :toaster="{ position: 'bottom-right', duration: 3000 }">
     <UHeader class="mb-5" title="YAPR">
       <UNavigationMenu :items="items" />
+      <template #right>
+        <UFieldGroup>
+          <UInput
+            type="text"
+            v-model="imageProxyRef"
+            :placeholder="`图片代理: ${imageProxyProvideRef}`"
+          />
+          <UButton color="primary" @click="modifyImageProxy">修改</UButton>
+        </UFieldGroup>
+      </template>
     </UHeader>
 
     <UMain>
@@ -33,11 +43,30 @@
 
 <script setup lang="ts">
 import { RouterView, useRoute } from 'vue-router'
-import { computed } from 'vue'
+import { computed, ref, provide } from 'vue'
 import type { NavigationMenuItem } from '@nuxt/ui'
 import { gitCommitHash } from '@/utils'
+import { useLocalStorage } from '@vueuse/core'
 
+const defaultImageProxy = 'https://i.yuki.sh'
 const route = useRoute()
+const imageProxyProvideRef = useLocalStorage<string>('image-proxy', defaultImageProxy)
+const imageProxyRef = ref<string | undefined>()
+
+provide('imageProxy', imageProxyProvideRef)
+
+function modifyImageProxy() {
+  let value = imageProxyRef.value
+  if (!value) {
+    value = defaultImageProxy
+  }
+
+  if (value.startsWith('http')) {
+    imageProxyProvideRef.value = value
+  } else {
+    imageProxyProvideRef.value = 'https://' + value
+  }
+}
 
 const items = computed<NavigationMenuItem[]>(() => {
   const mode = route.query.mode

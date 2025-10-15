@@ -41,9 +41,9 @@
 import { computed, ref } from 'vue'
 import type { CalendarDate } from '@internationalized/date'
 import { getLocalTimeZone, today } from '@internationalized/date'
-import { useFetch, OnFetchErrorContext } from '@vueuse/core'
+import { OnFetchErrorContext, useFetch } from '@vueuse/core'
 
-import { type RankingResult } from '../api'
+import type { RankingResult } from '../api'
 import { useRoute } from 'vue-router'
 import dayjs from 'dayjs'
 
