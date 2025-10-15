@@ -57,9 +57,12 @@ const outerUrl = `https://www.pixiv.net/en/artworks/${props.item.illust_id}`
 const profileImageUrl = computed(() => {
   return props.item.profile_img.replace('https://i.pximg.net', imageProxy.value)
 })
+const illustUrl = computed(() => {
+  return props.item.url.replace('https://i.pximg.net', imageProxy.value)
+})
 
 // const illustUrl = props.item.url.replace('i.pximg.net', imageProxy)
-const illustUrl = '/a.png'
+// const illustUrl = '/a.png'
 const userUrl = `https://www.pixiv.net/en/users/${props.item.user_id}`
 
 function tagUrl(tag: string): string {
