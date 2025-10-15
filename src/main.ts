@@ -1,15 +1,15 @@
 import './assets/main.css'
 
 import { createApp } from 'vue'
-import { VueQueryPlugin } from '@tanstack/vue-query'
-import { VueMasonryPlugin } from 'vue-masonry'
+import ui from '@nuxt/ui/vue-plugin'
 import App from './App.vue'
 import router from './router'
+import { VueMasonryPlugin } from 'vue-masonry'
 
 const app = createApp(App)
 
-app.use(VueQueryPlugin)
-app.use(router)
 app.use(VueMasonryPlugin)
+app.use(ui)
+app.use(router)
 
 app.mount('#app')

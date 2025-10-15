@@ -1,60 +1,104 @@
 <template>
-  <NMessageProvider>
-    <NLoadingBarProvider>
-      <header>
-        <RouterLink to="/p/daily">YAPR</RouterLink>
-        <nav>
-          <RouterLink to="/p/daily">Daily</RouterLink>
-          <RouterLink to="/p/weekly">Weekly</RouterLink>
-          <RouterLink to="/p/monthly">Monthly</RouterLink>
-          <RouterLink to="/p/rookie">Rookie</RouterLink>
-        </nav>
-        <OuterLink href="https://www.pixiv.net/ranking.php">Go To Pixiv</OuterLink>
-      </header>
-      <main>
+  <UApp :toaster="{ position: 'bottom-right', duration: 3000 }">
+    <UHeader class="mb-5" title="YAPR">
+      <UNavigationMenu :items="items" />
+      <template #right>
+        <UFieldGroup>
+          <UInput
+            type="text"
+            v-model="imageProxyRef"
+            :placeholder="`图片代理: ${imageProxyProvideRef}`"
+          />
+          <UButton color="primary" @click="modifyImageProxy">修改</UButton>
+        </UFieldGroup>
+      </template>
+    </UHeader>
+
+    <UMain>
+      <UContainer class="bg-white shadow">
         <RouterView />
-      </main>
-      <footer></footer>
-    </NLoadingBarProvider>
-  </NMessageProvider>
+      </UContainer>
+    </UMain>
+
+    <UFooter class="bg-white mt-5">
+      <template #left>
+        <p class="text-muted text-sm">VERSION: {{ gitCommitHash }}</p>
+      </template>
+
+      <UNavigationMenu :items="bottomNavLinks" variant="link" />
+
+      <template #right>
+        <UButton
+          icon="i-simple-icons:github"
+          color="neutral"
+          variant="ghost"
+          to="https://github.com/wlingxiao/yapr"
+          target="_blank"
+          aria-label="GitHub"
+        />
+      </template>
+    </UFooter>
+  </UApp>
 </template>
 
-<style scoped lang="css">
-header {
-  color: #778087;
-  text-decoration: none;
-  margin: auto;
-  width: 100%;
-  max-width: 1200px;
-  min-width: 600px;
-  flex-shrink: 0;
-  height: 48px;
-  font-size: 15px;
-  font-weight: 500;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-main {
-  flex: 1;
-  background-color: #e2e2e2;
-}
-
-footer {
-  height: 50px;
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-size: 12px;
-  color: #ccc;
-  background-color: white;
-  flex-shrink: 0;
-}
-</style>
-
 <script setup lang="ts">
-import { NLoadingBarProvider, NMessageProvider } from 'naive-ui'
-import OuterLink from '@/components/OuterLink.vue'
+import { RouterView, useRoute } from 'vue-router'
+import { computed, ref, provide } from 'vue'
+import type { NavigationMenuItem } from '@nuxt/ui'
+import { gitCommitHash } from '@/utils'
+import { useLocalStorage } from '@vueuse/core'
+
+const defaultImageProxy = 'https://i.yuki.sh'
+const route = useRoute()
+const imageProxyProvideRef = useLocalStorage<string>('image-proxy', defaultImageProxy)
+const imageProxyRef = ref<string | undefined>()
+
+provide('imageProxy', imageProxyProvideRef)
+
+function modifyImageProxy() {
+  let value = imageProxyRef.value
+  if (!value) {
+    value = defaultImageProxy
+  }
+
+  if (value.startsWith('http')) {
+    imageProxyProvideRef.value = value
+  } else {
+    imageProxyProvideRef.value = 'https://' + value
+  }
+}
+
+const items = computed<NavigationMenuItem[]>(() => {
+  const mode = route.query.mode
+  return [
+    {
+      label: 'Daily',
+      to: '/?mode=daily',
+      active: mode === undefined || mode === 'daily',
+    },
+    {
+      label: 'Weekly',
+      to: '/?mode=weekly',
+      active: mode === 'weekly',
+    },
+    {
+      label: 'Monthly',
+      to: '/?mode=monthly',
+      active: mode === 'monthly',
+    },
+    {
+      label: 'Rookie',
+      to: '/?mode=rookie',
+      active: mode === 'rookie',
+    },
+  ]
+})
+
+const bottomNavLinks: NavigationMenuItem[] = [
+  {
+    label: 'Simple Tools',
+    to: 'https://go.nuxt.com/figma-ui',
+    target: '_blank',
+  },
+]
 </script>

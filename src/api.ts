@@ -1,9 +1,9 @@
-export type RankingResult = {
+﻿export type RankingResult = {
   mode: string
-  contents: RankingContent[]
+  contents: RankingItem[]
 }
 
-export type RankingContent = {
+export type RankingItem = {
   illust_id: number
   title: string
   url: string
@@ -19,16 +19,4 @@ export type RankingContent = {
   date: string
   user_id: number
   rating_count: number
-}
-
-export async function getRanking(mode: string, p?: number, date?: string): Promise<RankingResult> {
-  let url = `/api/ranking.php?format=json&content=illust&mode=${mode}`
-  if (p) {
-    url += `&p=${p}`
-  }
-  if (date) {
-    url += `&date=${date}`
-  }
-  const resp = await fetch(url)
-  return await resp.json()
 }
